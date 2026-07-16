@@ -9,7 +9,7 @@ router.get('/', async (req, res) => {
     try {
         const repo = container.get(BooksRepository)
         const books = await repo.getBooks()
-        res.status(200).json(books).redirect("")
+        res.status(200).json(books)
     } catch (e) {
         res.status(404).redirect("../middleware/err-404")
     }
@@ -19,7 +19,7 @@ router.get('/:id', async (req, res) => {
     const { id } = req.params
     try {
         const repo = container.get(BooksRepository)
-        const book = await repo.getBooks(id)
+        const book = await repo.getBook(id)
         res.status(200).json(book)
     } catch (e) {
         res.status(404).redirect("../middleware/err-404")
@@ -30,7 +30,7 @@ router.get('/:id/download', async (req, res) => {
     const { id } = req.params
     try {
         const repo = container.get(BooksRepository)
-        const book = await repo.getBooks(id)
+        const book = await repo.getBook(id)
         if (!req.file) {
         res.json(null)
         return
@@ -50,7 +50,7 @@ router.post('/:id/upload', fileMulter.single('file'), async (req, res) => {
     const { id } = req.params
     try {
         const repo = container.get(BooksRepository)
-        const book = await repo.getBooks(id)
+        const book = await repo.getBook(id)
         if (!req.file) {
         res.json(null)
         return
@@ -62,7 +62,6 @@ router.post('/:id/upload', fileMulter.single('file'), async (req, res) => {
         }
         await book.save()
     } catch (e) {
-        res.status(404)
         res.status(404).redirect("../middleware/err-404")
     }
 })
@@ -74,7 +73,6 @@ router.post('/', async (req, res) => {
     try {
         const repo = container.get(BooksRepository)
         const book = await repo.createBook(newBook)
-        await book.save()
         res.status(201).json(book)
     } catch (e) {
         res.status(404).redirect("../middleware/err-404")
@@ -87,7 +85,7 @@ router.put('/:id', async (req, res) => {
     try {
         const repo = container.get(BooksRepository)
         const book = await repo.getBook(id)
-        await book.findByIdAndUpdate(id, { title, description, authors, favorite, fileCover, fileName, isbn })
+        await repo.updateBook(id, title, description, authors, favorite, fileCover, fileName, isbn )
         res.redirect(`/api/books/${id}`)
     } catch (e) {
         res.status(404).redirect("../middleware/err-404")
@@ -98,7 +96,7 @@ router.delete('/:id', async (req, res) => {
     const { id } = req.params
     try {
         const repo = container.get(BooksRepository)
-        await repo.deleteOne({ _id: id })
+        await repo.deleteBook(id)
         res.status(200).send("deleted")
     } catch (e) {
         res.status(404).redirect("../middleware/err-404")

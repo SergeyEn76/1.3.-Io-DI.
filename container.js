@@ -1,4 +1,4 @@
-import BookRepository from './BookRepository'
+const BookRepository = require('./BookRepository')
 require("reflect-metadata")
 
 const { Container, decorate, injectable } = require("inversify")

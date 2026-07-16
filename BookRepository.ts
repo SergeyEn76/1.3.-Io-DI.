@@ -32,7 +32,7 @@ abstract class BooksRepository {
 
     async updateBook(id: number, book: Book) {
         try {
-            const findBook = await BookModel.findById(id)
+            const findBook = BookModel.findById(id)
             await findBook.updateOne(book)
             return findBook
         } catch (e) {
